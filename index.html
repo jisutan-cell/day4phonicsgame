@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🔥 도전! 파닉스 챔피언십</title>
+  <style>
+    :root {
+      --primary: #6C5CE7;
+      --accent: #FF7675;
+      --success: #00B894;
+      --warning: #FDCB6E;
+      --bg: #1E1E2E;
+      --card-bg: #2D2D44;
+      --text: #FFFFFF;
+    }
+
+    body {
+      font-family: 'Malgun Gothic', '맑은 고딕', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      user-select: none;
+    }
+
+    .game-box {
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 25px;
+      width: 100%;
+      max-width: 600px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      text-align: center;
+      box-sizing: border-box;
+    }
+
+    h1 { color: #A29BFE; margin-top: 0; font-size: 1.8rem; }
+
+    /* 모드 선택 탭 */
+    .mode-select {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .mode-btn {
+      background: #4B4B6E;
+      border: none;
+      color: white;
+      padding: 10px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 0.95rem;
+      transition: 0.2s;
+    }
+
+    .mode-btn.active {
+      background: var(--primary);
+      box-shadow: 0 0 12px var(--primary);
+    }
+
+    /* 상단 정보바 */
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1.1rem;
+      font-weight: bold;
+      background: rgba(0,0,0,0.25);
+      padding: 10px 18px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+
+    .hearts { color: var(--accent); }
+    .timer { color: var(--warning); }
+
+    /* 소리 버튼 */
+    .speaker-btn {
+      background: #A29BFE;
+      border: none;
+      border-radius: 50%;
+      width: 80px;
+      height: 80px;
+      font-size: 2.5rem;
+      cursor: pointer;
+      margin: 15px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      transition: transform 0.1s;
+    }
+
+    .speaker-btn:active { transform: scale(0.9); }
+
+    .question-display {
+      font-size: 2.8rem;
+      font-weight: bold;
+      letter-spacing: 4px;
+      margin: 15px 0;
+      color: #FFEAA7;
+      min-height: 60px;
+    }
+
+    /* 보기 카드/버튼 그리드 */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .opt-btn {
+      background: #3B3B54;
+      border: 2px solid #555577;
+      color: white;
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 1.25rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .opt-btn:hover { background: #4B4B6E; }
+
+    /* 단어 조립 알파벳 풀 */
+    .letters-pool {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 15px;
+      flex-wrap: wrap;
+    }
+
+    .letter-btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      width: 55px;
+      height: 55px;
+      font-size: 1.6rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #4834D4;
+    }
+
+    .letter-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #4834D4;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="game-box">
+    <h1>🔥 도전! 파닉스 챔피언십</h1>
+
+    <div class="mode-select">
+      <button class="mode-btn active" onclick="setMode('spell_craft')">🧩 단어 조립하기</button>
+      <button class="mode-btn" onclick="setMode('sound_match')">🔍 첫소리/모음 찾기</button>
+      <button class="mode-btn" onclick="setMode('speed_quiz')">⚡ 타임어택 서바이벌</button>
+    </div>
+
+    <div class="status-bar">
+      <div>점수: <span id="score">0</span></div>
+      <div class="timer">⏳ <span id="time">15</span>s</div>
+      <div class="hearts" id="hearts">❤️❤️❤️</div>
+    </div>
+
+    <button class="speaker-btn" onclick="playQuestionSound()">📢</button>
+    <div class="question-display" id="question">? ? ?</div>
+
+    <div class="options-grid" id="options"></div>
+    <div class="letters-pool" id="pool"></div>
+  </div>
+
+  <script>
+    const dataset = [
+      { word: "cat", emoji: "🐱", first: "c", vowel: "a", pool: ["c", "a", "t"] },
+      { word: "bed", emoji: "🛏️", first: "b", vowel: "e", pool: ["b", "e", "d"] },
+      { word: "pig", emoji: "🐷", first: "p", vowel: "i", pool: ["p", "i", "g"] },
+      { word: "fox", emoji: "🦊", first: "f", vowel: "o", pool: ["f", "o", "x"] },
+      { word: "bus", emoji: "🚌", first: "b", vowel: "u", pool: ["b", "u", "s"] },
+      { word: "hat", emoji: "🎩", first: "h", vowel: "a", pool: ["h", "a", "t"] },
+      { word: "dog", emoji: "🐶", first: "d", vowel: "o", pool: ["d", "o", "g"] },
+      { word: "sun", emoji: "☀️", first: "s", vowel: "u", pool: ["s", "u", "n"] },
+      { word: "pen", emoji: "🖊️", first: "p", vowel: "e", pool: ["p", "e", "n"] },
+      { word: "map", emoji: "🗺️", first: "m", vowel: "a", pool: ["m", "a", "p"] }
+    ];
+
+    let currentMode = 'spell_craft';
+    let score = 0;
+    let lives = 3;
+    let timeLeft = 15;
+    let timer = null;
+    let currentQuiz = null;
+    let assembledWord = "";
+
+    const tts = window.speechSynthesis;
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+      restartGame();
+    }
+
+    function restartGame() {
+      score = 0;
+      lives = 3;
+      document.getElementById('score').innerText = score;
+      updateHearts();
+      nextQuiz();
+    }
+
+    function updateHearts() {
+      document.getElementById('hearts').innerText = '❤️'.repeat(lives) + '🖤'.repeat(3 - lives);
+    }
+
+    function startTimer(seconds) {
+      clearInterval(timer);
+      timeLeft = seconds;
+      document.getElementById('time').innerText = timeLeft;
+      timer = setInterval(() => {
+        timeLeft--;
+        document.getElementById('time').innerText = timeLeft;
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          handleWrong("시간 초과!");
+        }
+      }, 1000);
+    }
+
+    function nextQuiz() {
+      if (lives <= 0) {
+        alert(`💥 게임 오버! 최종 점수: ${score}점`);
+        restartGame();
+        return;
+      }
+
+      currentQuiz = dataset[Math.floor(Math.random() * dataset.length)];
+      assembledWord = "";
+      document.getElementById('pool').innerHTML = '';
+      document.getElementById('options').innerHTML = '';
+
+      if (currentMode === 'spell_craft') {
+        // 1. 단어 조립 모드
+        document.getElementById('question').innerText = `${currentQuiz.emoji} _ _ _`;
+        let shuffled = [...currentQuiz.pool].sort(() => 0.5 - Math.random());
+        
+        shuffled.forEach(letter => {
+          const btn = document.createElement('button');
+          btn.className = 'letter-btn';
+          btn.innerText = letter;
+          btn.onclick = () => {
+            assembledWord += letter;
+            document.getElementById('question').innerText = `${currentQuiz.emoji} ${assembledWord.toUpperCase()}`;
+            if (assembledWord.length === currentQuiz.word.length) {
+              if (assembledWord === currentQuiz.word) handleCorrect();
+              else handleWrong("스펠링 순서가 틀렸습니다!");
+            }
+          };
+          document.getElementById('pool').appendChild(btn);
+        });
+        startTimer(15);
+
+      } else if (currentMode === 'sound_match') {
+        // 2. 첫소리/모음 찾기 모드 (랜덤으로 첫소리 or 모음 물어보기)
+        const isFirstSound = Math.random() > 0.5;
+        const targetType = isFirstSound ? "첫소리 (First Sound)" : "중간 모음 (Middle Vowel)";
+        const targetAnswer = isFirstSound ? currentQuiz.first : currentQuiz.vowel;
+
+        document.getElementById('question').innerText = `${currentQuiz.emoji} ${targetType}?`;
+        
+        // 4지선다 보식 구성
+        let choices = [targetAnswer];
+        const allLetters = ["a","e","i","o","u","b","c","d","f","h","p","s","m"];
+        while(choices.length < 4) {
+          let randLetter = allLetters[Math.floor(Math.random() * allLetters.length)];
+          if (!choices.includes(randLetter)) choices.push(randLetter);
+        }
+        choices.sort(() => 0.5 - Math.random());
+
+        renderOptions(choices, (choice) => {
+          if (choice === targetAnswer) handleCorrect();
+          else handleWrong("알맞은 음가가 아닙니다!");
+        });
+        startTimer(12);
+
+      } else if (currentMode === 'speed_quiz') {
+        // 3. 타임어택 스피드 퀴즈 모드
+        document.getElementById('question').innerText = `${currentQuiz.emoji} ?`;
+        
+        let wrongWords = dataset.filter(i => i.word !== currentQuiz.word)
+                                .sort(() => 0.5 - Math.random())
+                                .slice(0, 3)
+                                .map(i => i.word);
+        let choices = [currentQuiz.word, ...wrongWords].sort(() => 0.5 - Math.random());
+
+        renderOptions(choices, (choice) => {
+          if (choice === currentQuiz.word) handleCorrect();
+          else handleWrong("틀렸습니다!");
+        });
+        startTimer(8); // 타임어택 8초
+      }
+
+      setTimeout(playQuestionSound, 300);
+    }
+
+    function renderOptions(arr, callback) {
+      const container = document.getElementById('options');
+      arr.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'opt-btn';
+        btn.innerText = opt.toUpperCase();
+        btn.onclick = () => callback(opt);
+        container.appendChild(btn);
+      });
+    }
+
+    function playQuestionSound() {
+      tts.cancel();
+      const u = new SpeechSynthesisUtterance(currentQuiz.word);
+      u.lang = 'en-US';
+      u.rate = 0.7;
+      tts.speak(u);
+    }
+
+    function handleCorrect() {
+      clearInterval(timer);
+      score += 20;
+      document.getElementById('score').innerText = score;
+      speakSound("Great Job!");
+      alert("🎉 정답입니다!");
+      nextQuiz();
+    }
+
+    function handleWrong(msg) {
+      clearInterval(timer);
+      lives--;
+      updateHearts();
+      speakSound("Try again");
+      alert(`❌ ${msg}`);
+      nextQuiz();
+    }
+
+    function speakSound(txt) {
+      tts.cancel();
+      const u = new SpeechSynthesisUtterance(txt);
+      u.lang = 'en-US';
+      tts.speak(u);
+    }
+
+    nextQuiz();
+  </script>
+</body>
+</html>
